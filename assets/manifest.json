@@ -1,0 +1,377 @@
+{
+  "version": 1,
+  "px_per_meter": 100,
+  "frame_size": {
+    "width": 256,
+    "height": 256
+  },
+  "anchor": {
+    "x": 128,
+    "y": 240,
+    "note": "足元（体の中心の接地点）。fall のシートだけ 384x256 で anchor は (256,240)"
+  },
+  "camera": {
+    "projection": "orthographic",
+    "rotation_euler_deg": [
+      55,
+      0,
+      0
+    ],
+    "look_down_deg": 35,
+    "character_yaw_deg": {
+      "left": -65,
+      "right": 65
+    },
+    "screen_y_per_meter_depth": 57.36,
+    "screen_y_per_meter_height": 81.92
+  },
+  "sprites": [
+    {
+      "name": "attacker_walk",
+      "character": "attacker",
+      "animation": "walk",
+      "file": "characters/attacker_walk.png",
+      "frames": 8,
+      "fps": 12,
+      "loop": true,
+      "facing": "left",
+      "frame_width": 256,
+      "frame_height": 256,
+      "sheet_width": 2048,
+      "sheet_height": 256,
+      "anchor": {
+        "x": 128,
+        "y": 240
+      }
+    },
+    {
+      "name": "attacker_chop",
+      "character": "attacker",
+      "animation": "chop",
+      "file": "characters/attacker_chop.png",
+      "frames": 4,
+      "fps": 12,
+      "loop": false,
+      "facing": "left",
+      "frame_width": 256,
+      "frame_height": 256,
+      "sheet_width": 1024,
+      "sheet_height": 256,
+      "anchor": {
+        "x": 128,
+        "y": 240
+      }
+    },
+    {
+      "name": "attacker_run",
+      "character": "attacker",
+      "animation": "run",
+      "file": "characters/attacker_run.png",
+      "frames": 6,
+      "fps": 12,
+      "loop": true,
+      "facing": "right",
+      "frame_width": 256,
+      "frame_height": 256,
+      "sheet_width": 1536,
+      "sheet_height": 256,
+      "anchor": {
+        "x": 128,
+        "y": 240
+      }
+    },
+    {
+      "name": "guest_a_walk",
+      "character": "guest_a",
+      "animation": "walk",
+      "file": "characters/guest_a_walk.png",
+      "frames": 8,
+      "fps": 12,
+      "loop": true,
+      "facing": "left",
+      "frame_width": 256,
+      "frame_height": 256,
+      "sheet_width": 2048,
+      "sheet_height": 256,
+      "anchor": {
+        "x": 128,
+        "y": 240
+      }
+    },
+    {
+      "name": "guest_a_notice",
+      "character": "guest_a",
+      "animation": "notice",
+      "file": "characters/guest_a_notice.png",
+      "frames": 1,
+      "fps": 12,
+      "loop": false,
+      "facing": "left",
+      "frame_width": 256,
+      "frame_height": 256,
+      "sheet_width": 256,
+      "sheet_height": 256,
+      "anchor": {
+        "x": 128,
+        "y": 240
+      }
+    },
+    {
+      "name": "guest_a_fall",
+      "character": "guest_a",
+      "animation": "fall",
+      "file": "characters/guest_a_fall.png",
+      "frames": 6,
+      "fps": 12,
+      "loop": false,
+      "facing": "left",
+      "frame_width": 384,
+      "frame_height": 256,
+      "sheet_width": 2304,
+      "sheet_height": 256,
+      "anchor": {
+        "x": 256,
+        "y": 240
+      }
+    },
+    {
+      "name": "guest_b_walk",
+      "character": "guest_b",
+      "animation": "walk",
+      "file": "characters/guest_b_walk.png",
+      "frames": 8,
+      "fps": 12,
+      "loop": true,
+      "facing": "left",
+      "frame_width": 256,
+      "frame_height": 256,
+      "sheet_width": 2048,
+      "sheet_height": 256,
+      "anchor": {
+        "x": 128,
+        "y": 240
+      }
+    },
+    {
+      "name": "guest_b_notice",
+      "character": "guest_b",
+      "animation": "notice",
+      "file": "characters/guest_b_notice.png",
+      "frames": 1,
+      "fps": 12,
+      "loop": false,
+      "facing": "left",
+      "frame_width": 256,
+      "frame_height": 256,
+      "sheet_width": 256,
+      "sheet_height": 256,
+      "anchor": {
+        "x": 128,
+        "y": 240
+      }
+    },
+    {
+      "name": "guest_b_fall",
+      "character": "guest_b",
+      "animation": "fall",
+      "file": "characters/guest_b_fall.png",
+      "frames": 6,
+      "fps": 12,
+      "loop": false,
+      "facing": "left",
+      "frame_width": 384,
+      "frame_height": 256,
+      "sheet_width": 2304,
+      "sheet_height": 256,
+      "anchor": {
+        "x": 256,
+        "y": 240
+      }
+    },
+    {
+      "name": "guest_c_walk",
+      "character": "guest_c",
+      "animation": "walk",
+      "file": "characters/guest_c_walk.png",
+      "frames": 8,
+      "fps": 12,
+      "loop": true,
+      "facing": "left",
+      "frame_width": 256,
+      "frame_height": 256,
+      "sheet_width": 2048,
+      "sheet_height": 256,
+      "anchor": {
+        "x": 128,
+        "y": 240
+      }
+    },
+    {
+      "name": "guest_c_notice",
+      "character": "guest_c",
+      "animation": "notice",
+      "file": "characters/guest_c_notice.png",
+      "frames": 1,
+      "fps": 12,
+      "loop": false,
+      "facing": "left",
+      "frame_width": 256,
+      "frame_height": 256,
+      "sheet_width": 256,
+      "sheet_height": 256,
+      "anchor": {
+        "x": 128,
+        "y": 240
+      }
+    },
+    {
+      "name": "guest_c_fall",
+      "character": "guest_c",
+      "animation": "fall",
+      "file": "characters/guest_c_fall.png",
+      "frames": 6,
+      "fps": 12,
+      "loop": false,
+      "facing": "left",
+      "frame_width": 384,
+      "frame_height": 256,
+      "sheet_width": 2304,
+      "sheet_height": 256,
+      "anchor": {
+        "x": 256,
+        "y": 240
+      }
+    },
+    {
+      "name": "guest_d_walk",
+      "character": "guest_d",
+      "animation": "walk",
+      "file": "characters/guest_d_walk.png",
+      "frames": 8,
+      "fps": 12,
+      "loop": true,
+      "facing": "left",
+      "frame_width": 256,
+      "frame_height": 256,
+      "sheet_width": 2048,
+      "sheet_height": 256,
+      "anchor": {
+        "x": 128,
+        "y": 240
+      }
+    },
+    {
+      "name": "guest_d_notice",
+      "character": "guest_d",
+      "animation": "notice",
+      "file": "characters/guest_d_notice.png",
+      "frames": 1,
+      "fps": 12,
+      "loop": false,
+      "facing": "left",
+      "frame_width": 256,
+      "frame_height": 256,
+      "sheet_width": 256,
+      "sheet_height": 256,
+      "anchor": {
+        "x": 128,
+        "y": 240
+      }
+    },
+    {
+      "name": "guest_d_fall",
+      "character": "guest_d",
+      "animation": "fall",
+      "file": "characters/guest_d_fall.png",
+      "frames": 6,
+      "fps": 12,
+      "loop": false,
+      "facing": "left",
+      "frame_width": 384,
+      "frame_height": 256,
+      "sheet_width": 2304,
+      "sheet_height": 256,
+      "anchor": {
+        "x": 256,
+        "y": 240
+      }
+    }
+  ],
+  "chop": {
+    "stop_frame": 3,
+    "hand_offset_from_anchor_px": {
+      "x": -14,
+      "y": -54
+    },
+    "note": "最終コマで左手が攻撃者の足元のほぼ真上、画面上 54px 上（＝手前レーンの客の首の高さ）で止まる",
+    "hand": "left"
+  },
+  "background": {
+    "corridor": {
+      "file": "bg/corridor.png",
+      "width": 600,
+      "height": 900,
+      "tile_width": 600,
+      "period_m": 6.0,
+      "baseboard_y": 315,
+      "baseboard_top_y": 302.7,
+      "lanes": {
+        "back": {
+          "for": "attacker",
+          "distance_from_wall_m": 1.2,
+          "y": 383.8
+        },
+        "front": {
+          "for": "guests",
+          "distance_from_wall_m": 2.4,
+          "y": 452.7
+        }
+      },
+      "door_centers_x": [
+        150,
+        450
+      ],
+      "number_plate_centers": [
+        {
+          "x": 150,
+          "note": "空欄"
+        },
+        {
+          "x": 450,
+          "note": "空欄"
+        }
+      ]
+    },
+    "monitor_room": {
+      "landscape": {
+        "file": "bg/monitor_room_landscape.png",
+        "width": 1920,
+        "height": 1080,
+        "main_screen": {
+          "x": 747,
+          "y": 294,
+          "width": 427,
+          "height": 320
+        }
+      },
+      "portrait": {
+        "file": "bg/monitor_room_portrait.png",
+        "width": 1080,
+        "height": 1920,
+        "main_screen": {
+          "x": 278,
+          "y": 932,
+          "width": 524,
+          "height": 393
+        }
+      }
+    }
+  },
+  "models": {
+    "attacker": "models/attacker.glb",
+    "guest_a": "models/guest_a.glb",
+    "guest_b": "models/guest_b.glb",
+    "guest_c": "models/guest_c.glb",
+    "guest_d": "models/guest_d.glb"
+  }
+}

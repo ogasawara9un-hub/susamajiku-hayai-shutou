@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;width:1280px;height:720px;overflow:hidden;background:#070908}
+  :root{--a:#e8b04a;--fg:#f1efe7;--sub:#b9c0b7;--line:#39443d}
+  .frame{position:relative;width:1280px;height:720px;overflow:hidden;font-family:"Zen Kaku Gothic New",sans-serif;color:var(--fg)}
+  /* 防犯カメラの映像（白黒） */
+  .scene{position:absolute;inset:0;filter:grayscale(1) contrast(1.15) brightness(1.04)}
+  .bg{position:absolute;inset:0;background:url("file:///D:/04.Claud/ゲーム/おそろしく速い手刀/assets/bg/corridor.png") repeat-x;
+      background-size:840px 1260px;background-position:-60px 0}
+  .spr{position:absolute;width:358.4px;height:358.4px;background-repeat:no-repeat}
+  .shadow{position:absolute;width:150px;height:34px;border-radius:50%;background:rgba(0,0,0,.4)}
+  .tint{position:absolute;inset:0;background:#dfe9e0;mix-blend-mode:multiply}
+  .scan{position:absolute;inset:0;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.2) 0,rgba(0,0,0,.2) 1px,transparent 1px,transparent 3px)}
+  .vig{position:absolute;inset:0;background:radial-gradient(ellipse at 62% 50%,rgba(0,0,0,0) 40%,rgba(0,0,0,.55) 100%)}
+  .scrim{position:absolute;inset:0;background:linear-gradient(to right,rgba(8,10,9,.94) 0,rgba(8,10,9,.88) 40%,rgba(8,10,9,0) 60%)}
+  /* カメラの文字 */
+  .cam{position:absolute;font-family:"Share Tech Mono",monospace;font-size:20px;letter-spacing:.12em;color:rgba(235,240,232,.9);text-shadow:0 0 4px rgba(0,0,0,.8)}
+  .rec i{display:inline-block;width:12px;height:12px;border-radius:50%;background:#e23b2e;margin-right:8px;vertical-align:1px}
+  /* 左の文字 */
+  .copy{position:absolute;left:70px;top:70px;width:640px;display:flex;flex-direction:column;align-items:flex-start;gap:22px}
+  .file{font-family:"Share Tech Mono",monospace;font-size:20px;letter-spacing:.2em;color:#8f9a92}
+  .pill{font-weight:700;font-size:26px;letter-spacing:.12em;padding:8px 22px;border:2px solid var(--a);color:var(--a);background:rgba(232,176,74,.08)}
+  h1{margin:0;font-weight:900;line-height:1;display:flex;flex-direction:column;gap:8px;text-shadow:0 4px 0 #000,0 0 24px rgba(0,0,0,.8)}
+  h1 .t1{font-size:62px;letter-spacing:.16em;color:#d6dbd3}
+  h1 .t2{font-size:152px;letter-spacing:.02em}
+  h1 em{font-style:normal;color:var(--a)}
+  .tag{font-weight:700;font-size:30px;letter-spacing:.04em;padding:14px 24px;border:1px solid var(--line);background:rgba(11,14,12,.85);position:relative}
+  .tag b{color:var(--a);font-family:"Share Tech Mono",monospace;font-size:34px;font-weight:400}
+  .chips{display:flex;gap:12px}
+  .chip{font-weight:700;font-size:22px;padding:10px 18px;border:1px solid var(--line);background:rgba(11,14,12,.85);color:var(--sub)}
+  .chip.on{background:var(--a);border-color:var(--a);color:#15110a}
+  /* OGP用（1.91:1）：端が切れないように高さを詰める */
+  html,body,.frame{height:672px}
+  .scene{inset:-30px 0 -20px 0}
+  .copy{top:56px}
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="scene">
+    <div class="bg"></div>
+    <!-- 奥を歩き去る男と、その少し後ろで手刀を食らって完全に倒れた手前の客 -->
+    <div class="shadow" style="left:795px;top:520px"></div>
+    <div class="spr" style="left:690.8px;top:201px;background-image:url('file:///D:/04.Claud/ゲーム/おそろしく速い手刀/assets/characters/attacker_walk.png');background-size:2867.2px 358.4px;background-position:-716.8px 0"></div>
+    <div class="shadow" style="left:940px;top:612px;width:310px;height:46px"></div>
+    <div class="spr" style="left:881.6px;top:298px;width:537.6px;background-image:url('file:///D:/04.Claud/ゲーム/おそろしく速い手刀/assets/characters/guest_a_fall.png');background-size:3225.6px 358.4px;background-position:-2688px 0"></div>
+    <div class="tint"></div>
+  </div>
+  <div class="scan"></div>
+  <div class="vig"></div>
+  <div class="scrim"></div>
+  <div class="cam rec" style="right:34px;top:26px"><i></i>REC</div>
+  <div class="cam" style="right:150px;top:26px">CAM-12F</div>
+  <div class="cam" style="right:34px;bottom:24px;font-size:17px">2026/11/28 23:41:07.215</div>
+  <div class="copy">
+    <div class="file">FILE 12F-0731 ／ 監視記録</div>
+    <h1><span class="t1">凄まじく</span><span class="t2">速い<em>手刀</em></span></h1>
+    <div class="tag">枠が光った瞬間、<b>240 km/h</b> でフリック</div>
+    <div class="chips">
+      <span class="chip on">指1本で遊べる</span>
+      <span class="chip">無料・ブラウザですぐ</span>
+    </div>
+  </div>
+</div>
+</body>
+</html>
