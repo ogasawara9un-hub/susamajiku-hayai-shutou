@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>凄まじく速い手刀</title>
+<meta name="description" content="枠が黄色く光った瞬間にフリック。240 km/h以上の手刀で、気づかれずに客を倒していこう。無料・ブラウザですぐ遊べます。">
+<!-- リンクを貼ったときのプレビュー（OGP） -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="小笠原くんの書斎">
+<meta property="og:title" content="凄まじく速い手刀">
+<meta property="og:description" content="枠が黄色く光った瞬間にフリック。240 km/h以上の手刀で、気づかれずに客を倒していこう。無料・ブラウザですぐ遊べます。">
+<meta property="og:url" content="https://ogasawara9un.github.io/susamajiku-hayai-shutou/">
+<meta property="og:image" content="https://ogasawara9un.github.io/susamajiku-hayai-shutou/ogp.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="672">
+<meta property="og:image:alt" content="廊下を歩く男と、その後ろで倒れている客">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<!-- フォント：見出し・数字・ラベル Share Tech Mono／本文 Zen Kaku Gothic New -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0b0e0c;--fg:#f1efe7;--sub:#8f9a92;--sub2:#b9c0b7;--accent:#e8b04a;--accent-hi:#f3c86e;
+    --line:#2b3430;--red:#ef6a55;
+    --f-display:"Share Tech Mono","Hiragino Sans","Yu Gothic",sans-serif;   /* 日本語は端末のゴシック体で表示 */
+    --f-body:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;
+    --f-mono:"Share Tech Mono","Courier New",ui-monospace,monospace}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);
+    font-family:var(--f-body);overflow:hidden;
+    -webkit-user-select:none;user-select:none;overscroll-behavior:none}
+  canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+  /* 防犯カメラの文字 */
+  .cam{position:fixed;font-family:var(--f-mono);color:rgba(235,240,232,.85);
+    text-shadow:0 0 4px rgba(0,0,0,.8);pointer-events:none;font-size:14px;letter-spacing:.06em}
+  #camLabel{left:14px;top:calc(env(safe-area-inset-top) + 10px)}
+  #rec{right:14px;top:calc(env(safe-area-inset-top) + 10px)}
+  #rec i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#e23b2e;margin-right:6px;vertical-align:-1px}
+  #stamp{left:14px;bottom:calc(env(safe-area-inset-bottom) + 10px);font-size:12px}
+  #raw{left:14px;bottom:calc(env(safe-area-inset-bottom) + 28px);font-size:11px;color:rgba(200,210,200,.45)}
+  /* ---------- 画面の上に重ねるパネル（監視記録のファイル風） ---------- */
+  .overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;
+    background:rgba(7,9,8,.8);z-index:10}
+  .overlay.hidden{display:none}
+  /* 四隅の琥珀色のかぎ（ゲーム中の枠と同じ形） */
+  .panel{position:relative;width:min(420px,100%);max-height:calc(100% - 8px);overflow:auto;text-align:left;
+    padding:22px 20px 20px;border:1px solid var(--line);border-radius:2px;display:flex;flex-direction:column;gap:14px;
+    background:
+      linear-gradient(var(--accent),var(--accent)) left top/14px 2px,
+      linear-gradient(var(--accent),var(--accent)) left top/2px 14px,
+      linear-gradient(var(--accent),var(--accent)) right top/14px 2px,
+      linear-gradient(var(--accent),var(--accent)) right top/2px 14px,
+      linear-gradient(var(--accent),var(--accent)) left bottom/14px 2px,
+      linear-gradient(var(--accent),var(--accent)) left bottom/2px 14px,
+      linear-gradient(var(--accent),var(--accent)) right bottom/14px 2px,
+      linear-gradient(var(--accent),var(--accent)) right bottom/2px 14px,
+      rgba(11,14,12,.94);
+    background-repeat:no-repeat}
+  .panel>*{flex-shrink:0}   /* 画面が低いときは縮めずにスクロール */
+  .file{font-family:var(--f-mono);font-size:11px;letter-spacing:.22em;color:var(--sub)}
+  .mono{font-family:var(--f-mono)}
+  h1,h2{font-family:var(--f-display);font-weight:400;margin:0}
+  h1.title{display:flex;flex-direction:column;gap:2px;line-height:1.02}
+  h1.title .t1{font-size:22px;letter-spacing:.14em;color:#c9cfc6}
+  h1.title .t2{font-size:52px;letter-spacing:.02em}
+  h1.title em{font-style:normal;color:var(--accent)}
+  h2{font-size:16px}
+  .lead{margin:0;font-size:14px;line-height:1.75;color:var(--sub2)}
+  .lead .mono{font-size:16px;color:var(--accent)}
+  .rules{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px;font-size:12px;line-height:1.55;color:var(--sub)}
+  .rules li{display:flex;gap:10px}
+  .rules .no{font-family:var(--f-mono);color:#b08a45}
+  .rules b{color:#c9cfc6;font-weight:700}
+  /* ボタン */
+  button{font-family:var(--f-body);font-size:15px;font-weight:700;border:1px solid #39443d;border-radius:2px;
+    height:50px;padding:0 14px;width:100%;margin:0;cursor:pointer;background:transparent;color:#c9cfc6}
+  button:hover,a.btnlink:hover{border-color:var(--accent);color:var(--fg)}
+  button.primary{height:56px;border:0;background:var(--accent);color:#15110a;font-family:var(--f-body);font-weight:700;
+    font-size:20px;letter-spacing:.26em;display:flex;align-items:center;justify-content:center;gap:12px}
+  button.primary:hover{background:var(--accent-hi);color:#15110a}
+  button:disabled{opacity:.45}
+  button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
+  a.btnlink{display:flex;align-items:center;justify-content:center;height:52px;border:1px solid #39443d;border-radius:2px;
+    font-size:15px;font-weight:700;color:#c9cfc6;text-decoration:none}
+  input{font-family:var(--f-body);font-size:16px;flex:1;min-width:0;height:46px;padding:0 12px;border-radius:2px;
+    border:1px solid #39443d;background:#0e1210;color:var(--fg);margin:0}
+  input:focus{outline:none;border-color:var(--accent)}
+  .msg{font-size:12px;color:var(--sub);min-height:1.2em}
+  /* タイトル（モニター室）：パネルは下（横画面では右）に寄せ、モニターが見えるようにする */
+  #ovTitle{align-items:center;background:rgba(10,13,11,.45)}   /* スマホ縦：パネルを上下中央に */
+  @media (orientation:landscape){
+    #ovTitle{align-items:center;justify-content:flex-end;padding-right:max(16px,4vw);
+      background:linear-gradient(to left,rgba(10,13,11,.96) 0,rgba(10,13,11,.96) 28%,rgba(10,13,11,0) 52%)}
+    h1.title .t2{font-size:58px}
+  }
+  /* リザルト：警報で記録が止まった画面 */
+  #ovResult{border-top:3px solid #e0503c}
+  .alarmBox{border:1px solid #7a2f25;background:rgba(224,80,60,.08);padding:10px 14px;display:flex;flex-direction:column;gap:4px}
+  .alarmBox .m{font-family:var(--f-display);font-size:19px;color:var(--red);letter-spacing:.04em}
+  .alarmBox .s{font-family:var(--f-mono);font-size:12px;letter-spacing:.1em;color:#d9a79d}
+  .streak{display:flex;align-items:baseline;gap:10px}
+  .streak .num{font-family:var(--f-mono);font-size:88px;line-height:.9;color:var(--accent)}
+  .streak .unit{font-family:var(--f-display);font-size:24px}
+  .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .stat{border:1px solid var(--line);padding:10px 12px;display:flex;flex-direction:column;gap:4px;min-width:0}
+  .stat .lbl{font-size:11px;letter-spacing:.1em;color:var(--sub)}
+  .stat .val{font-family:var(--f-mono);font-size:24px}
+  .stat .val small{font-size:13px;color:var(--sub2)}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field label{font-size:12px;color:var(--sub2)}
+  .field .row{display:flex;gap:8px}
+  .field .row button{width:auto;height:46px;border-color:#6e5524;color:var(--accent);font-size:14px;white-space:nowrap}
+  .rankHead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .rankHead{align-items:center}
+  .rankTabs{display:flex;border:1px solid #39443d;border-radius:2px}
+  .rankTabs button{width:auto;height:38px;padding:0 14px;border:0;font-size:13px;color:var(--sub)}
+  .rankTabs button+button{border-left:1px solid #39443d}
+  .rankTabs button.on{background:rgba(232,176,74,.12);color:var(--accent)}
+  #rankMsg{font-size:11px;min-height:0;margin-top:-8px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  td{height:32px;padding:0 6px;border-bottom:1px solid #222a25;text-align:left}
+  td:first-child{font-family:var(--f-mono);color:var(--sub);width:28px}
+  tr:first-child td:first-child{color:var(--accent)}
+  td.r{text-align:right;white-space:nowrap;font-family:var(--f-mono)}
+  td.r{color:var(--sub2)}
+  td.r.key{color:var(--accent)}
+  tr.me td{background:rgba(232,176,74,.12)}
+  .btnRow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .btnRow button{height:52px}
+  a.btnlink.portal{height:46px;gap:8px;font-size:14px;color:var(--sub2)}
+  /* 一時停止 */
+  .pauseMark{display:flex;justify-content:center;gap:8px}
+  .pauseMark i{width:8px;height:30px;background:var(--accent)}
+  #ovPause h2{text-align:center;font-size:30px;letter-spacing:.12em;font-family:var(--f-body);font-weight:700}
+  #ovPause .file{text-align:center;letter-spacing:.14em;font-size:12px}
+  #ovPause .panel{width:min(330px,100%);padding:28px 22px 22px}
+  #ovPause .btns{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+  body.intitle .cam,body.intitle #btnPause{display:none !important}
+  #btnPause{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 6px);
+    width:44px;height:44px;margin:0;padding:0;border-radius:50%;background:rgba(20,24,22,.55);
+    border:1px solid rgba(235,240,232,.35);color:rgba(235,240,232,.9);font-size:15px;z-index:5;display:none}
+  #btnPause.on{display:block}
+</style>
+</head>
+<body class="intitle">
+<canvas id="cv"></canvas>
+<div class="cam" id="camLabel">CAM-12F</div>
+<div class="cam" id="rec"><i></i>REC</div>
+<div class="cam" id="stamp"></div>
+<div class="cam" id="raw"></div>
+<button id="btnPause" aria-label="一時停止">❚❚</button>
+
+<!-- 一時停止 -->
+<div class="overlay hidden" id="ovPause">
+  <div class="panel">
+    <div class="pauseMark" aria-hidden="true"><i></i><i></i></div>
+    <h2>一時停止中</h2>
+    <div class="file" id="pauseInfo">PAUSED</div>
+    <div class="btns">
+      <button class="primary" id="btnResume">再開</button>
+      <button id="btnQuit">タイトルへ</button>
+    </div>
+  </div>
+</div>
+
+<!-- タイトル -->
+<div class="overlay" id="ovTitle">
+  <div class="panel">
+    <div class="file">FILE 12F-0731 ／ 監視記録</div>
+    <h1 class="title"><span class="t1">凄まじく</span><span class="t2">速い<em>手刀</em></span></h1>
+    <p class="lead">黄色く光った瞬間に、画面のどこでもフリック。<br>
+      フリックが速いほど手刀も速くなる。<br>
+      <span class="mono">240 km/h</span> 以上で「凄まじく速い手刀」。</p>
+    <button class="primary" id="btnStart">
+      <svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1 L13 8 L1 15 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      スタート
+    </button>
+    <ol class="rules">
+      <li><span class="no">01</span><span>早すぎる・遅すぎる・遅い手刀はミス</span></li>
+      <li><span class="no">02</span><span>見送ってもミスにはならないが、客が通るたびに速く、間隔も短くなる</span></li>
+      <li><span class="no">03</span><span>スマホは<b>しっかり持ったまま、指だけで</b>フリック</span></li>
+      <li><span class="no">04</span><span>PCはマウスを押したまま振る</span></li>
+    </ol>
+    <!-- 小笠原くんの書斎（一覧ページ）へ戻る -->
+    <a class="btnlink portal" href="https://ogasawara9un.github.io/">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 L5 8 L10 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      他のゲーム
+    </a>
+  </div>
+</div>
+
+<!-- 結果（名前入力とランキング） -->
+<div class="overlay hidden" id="ovResult">
+  <div class="panel">
+    <div class="file">END OF TAPE ／ 記録終了</div>
+    <div class="alarmBox" id="resAlarm">
+      <div class="m">俺の目はごまかせないね</div>
+      <div class="s" id="resReason"></div>
+    </div>
+    <div class="streak"><span class="num" id="resBig">0</span><span class="unit">人</span></div>
+    <div class="stats">
+      <div class="stat"><span class="lbl">最高速度</span><span class="val" id="resBest"></span></div>
+      <div class="stat"><span class="lbl">平均速度</span><span class="val" id="resAvg"></span></div>
+    </div>
+    <div class="field" id="submitBox">
+      <label for="nameInput">名前（10文字まで）</label>
+      <div class="row">
+        <input id="nameInput" maxlength="10" placeholder="名無し">
+        <button id="btnSubmit">記録を登録</button>
+      </div>
+    </div>
+    <div class="msg" id="submitMsg"></div>
+    <div class="rankHead">
+      <h2>ランキング</h2>
+      <div class="rankTabs" role="tablist" aria-label="ランキングの種類">
+        <button id="tabCount" class="on" role="tab" aria-selected="true">人数</button>
+        <button id="tabSpeed" role="tab" aria-selected="false">最高速度</button>
+      </div>
+    </div>
+    <div class="msg" id="rankMsg"></div>
+    <table id="rankTable"></table>
+    <button id="btnRetry" class="primary">もう一度</button>
+    <div class="btnRow">
+      <button id="btnToTitle">タイトルへ</button>
+      <a id="btnShare" class="btnlink" target="_blank" rel="noopener">Xでシェア</a>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+/* ============================================================
+   設定（ここを調整します）
+   ============================================================ */
+// ★ Firebase の設定（「井の中の蛙」と同じプロジェクト。空にすると、この端末だけのランキングになります）
+const firebaseConfig = {
+  apiKey: "AIzaSyCnAokLkRR9ftXiBM6rgX-KL2hNYUv__Hw", projectId: "game-42882",
+};
+// ★ 公開URL（GitHub Pages の URL を入れる）
+const SHARE_URL = "https://ogasawara9un.github.io/susamajiku-hayai-shutou/";
+
+// 速度の換算：km/h = C × (計測値 ^ P)　計測値 = 1秒あたりに画面の短い辺の何倍動いたか
+const C = { touch: 38, pen: 35, mouse: 22 };
+const P = 0.8;
+const SPEED_WINDOW_MS = 50;
+const MIN_DT_MS = 16;
+const MIN_STROKE = 0.10;      // 手刀とみなす最短の長さ（画面短辺に対する割合）
+const MAX_KMH = 999;
+const SHOW_RAW = true;        // 調整用：左下に計測値を表示（公開時は false 推奨）
+
+// ゲームバランス
+const MIN_KMH = 240;          // 成功に必要な速さ（＝凄まじく速い手刀）
+const TOL = 0.30;             // 「重なっている」とみなす幅（人の横幅≒0.6）
+const SPEED_START = 1.0;      // 手前の客の歩く速さ（最初）
+const SPEED_STEP = 0.10;      // 1人成功するごとに速くなる量
+const SPEED_MAX = 3.6;        // 上限
+const INTERVAL_SEC = [1.0, 2.4]; // 客が奥の男の前を通る間隔（ランダム）
+const ALARM_SEC = 2.6;        // 警報の演出の長さ
+const ALARM_VOL = 0.02;       // 警報音の大きさ（もとは 0.06）
+const WALK = 1.2;             // 客が実際に歩く速さ（奥の男はこれより速く歩いて追いつく）
+
+/* ============================================================
+   凄まじく速い手刀（段位はこれだけ）
+   ============================================================ */
+const FAST_KMH = 240;
+const isFast=k=>Math.floor(k)>=FAST_KMH;
+const fastText=k=>isFast(k)?"凄まじく速い手刀":`あと ${FAST_KMH-Math.floor(k)} km/h で「凄まじく速い手刀」`;
+
+/* ============================================================
+   画面
+   ============================================================ */
+const cv=document.getElementById("cv"), mctx=cv.getContext("2d");
+const feed=document.createElement("canvas"), fctx=feed.getContext("2d");   // 防犯カメラの映像
+let ctx=fctx;                                  // 描画関数はこの ctx に描く
+let W=0,H=0,S=0,DPR=1,U=1;
+let L={};   // レイアウト
+function resize(){
+  DPR=Math.min(window.devicePixelRatio||1,2);
+  W=innerWidth; H=innerHeight; S=Math.min(W,H);
+  cv.width=feed.width=W*DPR; cv.height=feed.height=H*DPR;
+  mctx.setTransform(DPR,0,0,DPR,0,0); fctx.setTransform(DPR,0,0,DPR,0,0);
+  const ch=Math.min(S*0.36,H*0.3);         // 手前の人の身長(px)
+  U=ch*0.55;                               // 1単位(px)
+  const portrait=H>W*1.15;                 // スマホ縦向き：キャラを画面の上半分に置く
+  const nearY=portrait?H*0.48:H*0.76;
+  // 奥のレーンは手前のレーンより 0.689 単位上（背景画像のレーン位置 383.8px / 452.7px の差）
+  L={wallTop:portrait?H*0.07:H*0.10, wallBottom:portrait?H*0.24:H*0.40, farY:nearY-0.689*U, nearY, ch, popY:portrait?H*0.64:H*0.2, guideY:portrait?H*0.555:H*0.95-14,
+     farSc:0.80, nearSc:1.0};
+}
+addEventListener("resize",resize); resize();
+const $=id=>document.getElementById(id);
+const show=(id,on)=>$(id).classList.toggle("hidden",!on);
+
+/* ============================================================
+   Blender で作った画像（値は assets/manifest.json と同じ）
+   読み込めなかったものは、これまでどおりコードで描く
+   ============================================================ */
+const ASSET={pxPerM:100,
+  bg:{file:"assets/bg/corridor.png",tileW:600,h:900,frontY:452.7,plateY:151,plates:[150,450]},
+  room:{landscape:{file:"assets/bg/monitor_room_landscape.png",w:1920,h:1080,scr:{x:747,y:294,w:427,h:320}},
+        portrait:{file:"assets/bg/monitor_room_portrait.png",w:1080,h:1920,scr:{x:278,y:932,w:524,h:393}}}};
+const GUESTS=["guest_a","guest_b","guest_c","guest_d"];
+// スプライトシート：コマ数・1コマの幅・足元の x（足元の y はすべて 240）
+const SHEETS={walk:{n:8,fw:256,ax:128},fall:{n:6,fw:384,ax:256},notice:{n:1,fw:256,ax:128},
+              chop:{n:4,fw:256,ax:128},run:{n:6,fw:256,ax:128}};
+const ANIMS={attacker:["walk","chop","run"]};
+for(const g of GUESTS) ANIMS[g]=["walk","fall","notice"];
+const IMG={};
+function loadImg(key,src){
+  const im=new Image(); im.onload=()=>{ im.ok=true; }; im.onerror=()=>console.warn("画像の読み込みに失敗",src);
+  im.src=src; IMG[key]=im;
+}
+loadImg("bg",ASSET.bg.file);
+loadImg("roomL",ASSET.room.landscape.file); loadImg("roomP",ASSET.room.portrait.file);
+for(const [n,list] of Object.entries(ANIMS)) for(const a of list) loadImg(`${n}_${a}`,`assets/characters/${n}_${a}.png`);
+const imgOk=k=>!!(IMG[k]&&IMG[k].ok);
+const spriteOk=n=>!!ANIMS[n]&&ANIMS[n].every(a=>imgOk(`${n}_${a}`));
+const SK=()=>U/ASSET.pxPerM;   // 画像の1px → 画面のpx（1単位＝1m＝100px）
+
+// 防犯カメラ用のノイズと走査線
+const noiseCv=document.createElement("canvas"); noiseCv.width=noiseCv.height=160;
+{ const g=noiseCv.getContext("2d"), im=g.createImageData(160,160);
+  for(let i=0;i<im.data.length;i+=4){ const v=Math.random()*255; im.data[i]=im.data[i+1]=im.data[i+2]=v; im.data[i+3]=Math.random()*40; }
+  g.putImageData(im,0,0); }
+const lineCv=document.createElement("canvas"); lineCv.width=4; lineCv.height=4;
+{ const g=lineCv.getContext("2d"); g.fillStyle="rgba(0,0,0,.22)"; g.fillRect(0,0,4,1); g.fillRect(0,2,4,1); }
+let noisePat=ctx.createPattern(noiseCv,"repeat"), linePat=ctx.createPattern(lineCv,"repeat");
+
+/* ============================================================
+   効果音
+   ============================================================ */
+let ac=null, noiseBuf=null;
+function unlockAudio(){
+  if(ac){ if(ac.state==="suspended") ac.resume(); return; }
+  try{
+    ac=new (window.AudioContext||window.webkitAudioContext)();
+    noiseBuf=ac.createBuffer(1,ac.sampleRate*0.5,ac.sampleRate);
+    const d=noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+  }catch(e){ ac=null; }
+}
+function sNoise(dur,freq,vol,q=1.2){
+  if(!ac) return;
+  const t=ac.currentTime, src=ac.createBufferSource(), f=ac.createBiquadFilter(), g=ac.createGain();
+  src.buffer=noiseBuf; f.type="bandpass"; f.Q.value=q;
+  f.frequency.setValueAtTime(freq*0.6,t); f.frequency.exponentialRampToValueAtTime(freq*1.6,t+dur*0.7);
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  src.connect(f).connect(g).connect(ac.destination); src.start(t); src.stop(t+dur+0.03);
+}
+function sTone(freq,dur,type="sine",vol=0.5,slide=0){
+  if(!ac) return;
+  const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type; o.frequency.setValueAtTime(freq,t);
+  if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(30,freq*slide),t+dur);
+  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t+dur+0.02);
+}
+const sWhoosh=k=>sNoise(0.22,300+Math.min(k,300)*8,Math.min(0.9,0.2+k/300));
+const sHit=()=>{ sTone(140,0.25,"sine",0.8,0.4); sTone(900,0.06,"triangle",0.25); };
+const sMiss=()=>sTone(160,0.3,"square",0.15,0.7);
+const sStatic=()=>sNoise(0.18,2500,0.25,0.4);
+const sBig=()=>sTone(80,0.6,"sawtooth",0.25,0.5);
+function sAlarm(sec){
+  if(!ac) return;
+  const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
+  o.type="square";
+  for(let i=0;i<sec*2.5;i++){ o.frequency.setValueAtTime(880,t+i*0.4); o.frequency.setValueAtTime(660,t+i*0.4+0.2); }
+  g.gain.setValueAtTime(ALARM_VOL,t); g.gain.setValueAtTime(ALARM_VOL,t+sec-0.1); g.gain.exponentialRampToValueAtTime(0.0001,t+sec);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t+sec+0.05);
+}
+
+/* ============================================================
+   ゲームの状態
+   ============================================================ */
+let playing=false, streak=0, best=0, sumKmh=0;   // sumKmh：決めた手刀の速さの合計（平均速度用）
+let G=null;              // ゲームの状態
+let camX=0;              // カメラは固定
+let popups=[], shake=0, flash=0, staticT=0, lastResult=null;
+const PAL_VS=[
+  {body:"#8d9790",leg:"#4d5650",legBack:"#3d4540",arm:"#9ba59e",armBack:"#6f7872",skin:"#b4b9b1",hair:"#2c322e"},
+  {body:"#5f6862",leg:"#2f3532",legBack:"#252a27",arm:"#6b746e",armBack:"#4b524d",skin:"#b0b5ad",hair:"#151816"},
+  {body:"#a6ada7",leg:"#5d6560",legBack:"#4a514c",arm:"#b2b8b2",armBack:"#858c86",skin:"#b8bcb4",hair:"#565d58"},
+  {body:"#727b75",leg:"#3e4541",legBack:"#323835",arm:"#7f8882",armBack:"#5c645f",skin:"#acb1a9",hair:"#0f1210"},
+];
+
+function rand(a,b){ return a+Math.random()*(b-a); }
+function startGame(){
+  paused=false;
+  streak=0; best=0; sumKmh=0; popups=[]; $("raw").textContent="";
+  const now=performance.now();
+  G={victims:[], nextArr:now+1800, phase:"play", chop:null, endAt:0, alarmT:0, missReason:"", cam:0, A:SPEED_START+WALK, lastT:now, count:0};
+  fillQueue(now);
+  playing=true; staticT=now; sStatic(); hideAll();
+  view="play"; document.body.classList.remove("intitle");
+}
+// 客を先まで並べておく（arr＝奥の男の前を通る時刻）
+function fillQueue(now){
+  while(G.nextArr<now+6000){
+    const n=G.count++;                       // 何人目の客か（見送っても成功しても1人ずつ速くなる）
+    const v=Math.min(SPEED_MAX,SPEED_START+SPEED_STEP*n);
+    G.victims.push({arr:G.nextArr, v, state:"walk", stopT:null, fallT:null, notice:false,
+                    pal:PAL_VS[Math.floor(Math.random()*PAL_VS.length)],
+                    kind:GUESTS[Math.floor(Math.random()*GUESTS.length)]});
+    G.nextArr+=rand(...INTERVAL_SEC)*1000*Math.max(0.55,1-n*0.015);
+  }
+}
+// 客の位置（奥の男から見た位置。奥の男の真横で 0、マイナスが左＝客の前方）
+function vX(c,t){
+  if(c.camStop!=null) return c.relStop+(G.cam-c.camStop);    // 倒れた客は床と一緒に流れる
+  const tt=c.stopT!=null?Math.min(t,c.stopT):t; return c.v*(tt-c.arr)/1000;
+}
+// 今ねらう客＝まだ通り過ぎていない先頭の客
+function target(){ return G.victims.find(c=>c.state==="walk"); }
+
+/* ============================================================
+   手刀の計測（どこでも・どの方向でも）
+   ============================================================ */
+let stroke=null;
+const toKmh=(raw,type)=>(C[type]??C.touch)*Math.pow(raw,P);
+function addPt(x,y,t){
+  const p=stroke.pts, last=p[p.length-1];
+  if(last && t<=last.t) t=last.t+0.01;
+  p.push({x,y,t});
+  if(last) stroke.len+=Math.hypot(x-last.x,y-last.y);
+  let j=p.length-1;
+  while(j>0 && t-p[j].t<SPEED_WINDOW_MS) j--;
+  const dt=t-p[j].t;
+  if(dt>=MIN_DT_MS){
+    const raw=Math.hypot(x-p[j].x,y-p[j].y)/dt*1000/S;
+    if(raw>stroke.raw){ stroke.raw=raw; stroke.peakT=t; }
+  }
+}
+cv.addEventListener("pointerdown",e=>{
+  unlockAudio();
+  if(!playing||!G||G.phase!=="play") return;
+  try{ cv.setPointerCapture(e.pointerId); }catch(_){}
+  stroke={id:e.pointerId,type:e.pointerType||"touch",pts:[],len:0,raw:0,peakT:e.timeStamp};
+  addPt(e.clientX,e.clientY,e.timeStamp);
+});
+cv.addEventListener("pointermove",e=>{
+  if(!stroke||e.pointerId!==stroke.id) return;
+  const list=(e.getCoalescedEvents&&e.getCoalescedEvents())||[];
+  if(list.length) for(const ev of list) addPt(ev.clientX,ev.clientY,ev.timeStamp);
+  else addPt(e.clientX,e.clientY,e.timeStamp);
+});
+const endStroke=e=>{
+  if(!stroke||e.pointerId!==stroke.id) return;
+  const s=stroke; stroke=null;
+  if(s.len<S*MIN_STROKE) return;
+  if(!playing||!G||G.phase!=="play") return;
+  const kmh=Math.min(MAX_KMH,toKmh(s.raw,s.type));
+  if(SHOW_RAW) $("raw").textContent=`計測値 ${s.raw.toFixed(1)}（${s.type}）→ ${Math.floor(kmh)} km/h`;
+  judge(kmh,s.peakT);
+};
+cv.addEventListener("pointerup",endStroke);
+cv.addEventListener("pointercancel",endStroke);
+cv.addEventListener("lostpointercapture",endStroke);
+
+/* ============================================================
+   判定
+   ============================================================ */
+function judge(kmh,t){
+  if(G.phase!=="play") return;
+  const now=performance.now(), fast=isFast(kmh), c=target();
+  const g=c?vX(c,t):-99;
+  const dur=Math.max(70,320-kmh*1.0);
+  G.chop={t:now,dur,kmh,fast,hit:false,gap:g,victim:c};
+  shake=Math.max(shake,Math.min(6,kmh/40));
+  if(fast){ flash=0.12; sBig(); staticT=now; } else if(kmh>=200) flash=0.06;
+  sWhoosh(kmh);
+  let reason=null;
+  if(g<-TOL) reason="早すぎ";
+  else if(g>TOL) reason="遅すぎ";
+  else if(kmh<MIN_KMH) reason=`気づかれた（${Math.floor(kmh)} km/h）`;
+  if(reason){ alarm(reason,c); return; }
+  // 成功：その客は倒れ、次の客へ
+  G.chop.hit=true; c.state="down";
+  streak++; best=Math.max(best,Math.floor(kmh)); sumKmh+=kmh;
+  c.fallAt=now+dur*0.55;                 // この時刻に倒れる（update で処理）
+  popup(String(streak), `${Math.floor(kmh)} km/h`,
+        fast?"#e8b04a":"#f2efe6",900);
+}
+// ミス：警報が鳴り、奥の男が逃げる
+function alarm(reason,c){
+  const now=performance.now();
+  G.phase="alarm"; G.alarmT=now; G.endAt=now+ALARM_SEC*1000; G.missReason=reason;
+  for(const v of G.victims) if(v.state==="walk"||v.state==="passed"){ v.stopT=now; v.notice=true; }
+  if(c) c.notice=true;
+  sAlarm(ALARM_SEC); popup("俺の目はごまかせないね",reason,"#e0503c",ALARM_SEC*1000);
+  shake=Math.max(shake,6);
+}
+function update(now){
+  if(!playing||!G) return;
+  const dt=Math.min(0.05,(now-G.lastT)/1000); G.lastT=now;
+  if(G.phase==="play"){
+    const tg=target();
+    G.A=(tg?tg.v:G.A-WALK)+WALK;            // 奥の男の歩く速さ（カメラも一緒に動く）
+    G.cam+=G.A*dt;
+    fillQueue(now);
+    for(const v of G.victims) if(v.fallAt && now>=v.fallAt){ v.fallAt=0; v.relStop=vX(v,now); v.camStop=G.cam; v.stopT=now; v.fallT=now; sHit(); }
+    const c=target();
+    // フリックしなかった客はそのまま見送る（ミスにはしない）。次の客がねらいになる
+    if(c && vX(c,now)>TOL && (!stroke || vX(c,now)>TOL+0.6)) c.state="passed";
+    // 画面外に出た客・倒れて時間がたった客を片付ける
+    const edge=W/U/2+1.5;
+    G.victims=G.victims.filter(v=>!(v.state==="down"&&v.fallT&&now-v.fallT>2500) && vX(v,now)<edge);
+  }else if(G.phase==="alarm" && now>=G.endAt){
+    playing=false;
+    lastResult={streak,best,avg:streak?Math.floor(sumKmh/streak):0,reason:G.missReason};
+    showResult();
+  }
+}
+function popup(text,sub,color,dur=1100){ popups.push({text,sub,color,t:performance.now(),dur}); }
+
+/* ============================================================
+   描画：背景（俯瞰の通路）
+   ============================================================ */
+function wx(x){ return W*0.5+(x-camX)*U; }
+// 左右反転した画面の中で、文字だけは正しい向きに書く
+function textN(str,x,y){ ctx.fillText(str,x,y); }
+// 背景画像（6m＝600px で継ぎ目なくループ）。部屋番号はここで書く
+function drawBgImage(){
+  const k=SK(), b=ASSET.bg, im=IMG.bg;
+  const y0=L.nearY-b.frontY*k, tw=b.tileW*k, th=b.h*k;
+  ctx.fillStyle="#1d1c1a"; ctx.fillRect(0,0,W,Math.ceil(y0)+1);            // 画像の上下の外側
+  ctx.fillStyle="#1b100e"; ctx.fillRect(0,Math.floor(y0+th)-1,W,H);
+  ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.font=`700 ${Math.max(7,Math.round(8*k))}px monospace`;
+  for(let i=Math.floor((camX-W/U/2)/6)-1; wx(i*6)<W; i++){
+    const px=wx(i*6);
+    ctx.drawImage(im,Math.floor(px),y0,Math.ceil(tw)+1,th);
+    for(let j=0;j<2;j++){ ctx.fillStyle="#3b2d16"; textN(String(1221+(i*2+j)*2),px+b.plates[j]*k,y0+b.plateY*k); }
+  }
+}
+function drawBackground(){
+  if(imgOk("bg")){ drawBgImage(); return; }
+  const {wallTop,wallBottom}=L;
+  const x0=camX-W/U/2-2, x1=camX+W/U/2+2;
+  // 天井
+  ctx.fillStyle="#151816"; ctx.fillRect(0,0,W,wallTop);
+  // 壁紙（細いストライプ）
+  ctx.fillStyle="#2b2f2b"; ctx.fillRect(0,wallTop,W,wallBottom-wallTop);
+  ctx.fillStyle="#262a26";
+  for(let x=Math.floor(x0/0.3)*0.3;x<x1;x+=0.3){ ctx.fillRect(wx(x),wallTop,U*0.12,wallBottom-wallTop); }
+  // 腰壁と見切り
+  const wy=wallTop+(wallBottom-wallTop)*0.62;
+  ctx.fillStyle="#1f2320"; ctx.fillRect(0,wy,W,wallBottom-wy);
+  ctx.fillStyle="#3a3f3a"; ctx.fillRect(0,wy-3,W,4);
+  ctx.fillStyle="#383d38"; ctx.fillRect(0,wallTop-4,W,5);
+  // 客室ドアと壁の照明（3単位ごと）
+  const step=3.0;
+  ctx.textAlign="center"; ctx.textBaseline="middle";
+  for(let i=Math.floor(x0/step);i*step<x1;i++){
+    const x=i*step, px=wx(x), dw=U*1.0, dh=(wallBottom-wallTop)*0.86;
+    // 照明
+    const lx=wx(x+1.5), ly=wallTop+(wallBottom-wallTop)*0.3;
+    const lg=ctx.createRadialGradient(lx,ly,0,lx,ly,U*0.9);
+    lg.addColorStop(0,"rgba(235,235,220,.28)"); lg.addColorStop(1,"rgba(235,235,220,0)");
+    ctx.fillStyle=lg; ctx.fillRect(lx-U,ly-U,U*2,U*2);
+    ctx.fillStyle="#c9cbbf"; ctx.fillRect(lx-U*0.07,ly-U*0.1,U*0.14,U*0.2);
+    // ドア
+    ctx.fillStyle="#3c413b"; ctx.fillRect(px-U*0.08,wallBottom-dh-U*0.08,dw+U*0.16,dh+U*0.08);
+    ctx.fillStyle="#1a1d1a"; ctx.fillRect(px,wallBottom-dh,dw,dh);
+    ctx.strokeStyle="#262a26"; ctx.lineWidth=2;
+    ctx.strokeRect(px+dw*0.15,wallBottom-dh*0.92,dw*0.7,dh*0.38);
+    ctx.strokeRect(px+dw*0.15,wallBottom-dh*0.48,dw*0.7,dh*0.4);
+    ctx.fillStyle="#8f948b"; ctx.fillRect(px+dw*0.06,wallBottom-dh*0.5,U*0.09,U*0.05);   // ドアノブ
+    // 部屋番号
+    ctx.fillStyle="#3a3f3a"; ctx.fillRect(px+dw*0.3,wallBottom-dh-U*0.42,dw*0.4,U*0.22);
+    ctx.fillStyle="#b9bcb2"; ctx.font=`700 ${Math.round(U*0.14)}px monospace`;
+    textN(String(1221+i*2),px+dw*0.5,wallBottom-dh-U*0.31);
+  }
+  // 巾木
+  ctx.fillStyle="#121412"; ctx.fillRect(0,wallBottom-4,W,6);
+  // 絨毯
+  const fg=ctx.createLinearGradient(0,wallBottom,0,H);
+  fg.addColorStop(0,"#2c2a28"); fg.addColorStop(1,"#3b3835");
+  ctx.fillStyle=fg; ctx.fillRect(0,wallBottom+2,W,H-wallBottom);
+  // 絨毯の縁取り（壁ぎわと手前）
+  ctx.fillStyle="#24221f";
+  ctx.fillRect(0,wallBottom+2,W,(H-wallBottom)*0.06);
+  ctx.fillRect(0,H-(H-wallBottom)*0.07,W,(H-wallBottom)*0.07);
+  ctx.strokeStyle="#4a4641"; ctx.lineWidth=1.5;
+  for(const r of [0.08,0.91]){ const y=wallBottom+(H-wallBottom)*r; ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+  // 絨毯の柄（ひし形を俯瞰で斜めに並べる）
+  const slant=-(H-wallBottom)*0.40;
+  ctx.fillStyle="rgba(80,76,70,.55)";
+  for(const r of [0.18,0.34,0.52,0.72]){
+    const y=wallBottom+(H-wallBottom)*r, sh=slant*r, sz=U*(0.06+r*0.06);
+    for(let x=Math.floor(x0/0.8)*0.8;x<x1;x+=0.8){
+      const px=wx(x)-sh;
+      ctx.beginPath(); ctx.moveTo(px,y-sz*0.6); ctx.lineTo(px+sz,y); ctx.lineTo(px,y+sz*0.6); ctx.lineTo(px-sz,y); ctx.closePath(); ctx.fill();
+    }
+  }
+}
+
+/* ============================================================
+   描画：人（俯瞰・顔がこちらに少し向いている）
+   ============================================================ */
+// o: {x,footY,sc,walk,pal,fall,notice,armTo,armAlpha}
+// スプライトで描く（o.kind のシートが読み込めているとき）
+const cyc=(ph,n)=>((Math.floor(ph/(Math.PI*2)*n)%n)+n)%n;
+function drawPersonSprite(o){
+  const k=SK(), x=wx(o.x), y=o.footY, h=L.ch, fp=o.fallP??0;
+  // 影（スプライトには入れていないのでここで描く）
+  ctx.fillStyle="rgba(0,0,0,.35)";
+  ctx.beginPath(); ctx.ellipse(x-fp*0.8*U,y,0.3*U*(1+fp*1.6),0.08*U,0,0,Math.PI*2); ctx.fill();
+  let anim, f;
+  if(o.kind==="attacker"){
+    if(o.chopP!=null){ anim="chop"; f=Math.min(3,Math.floor(o.chopP*4)); }
+    else if(o.flip===false){ anim="run"; f=cyc(o.walk,6); }        // 右向きに逃げる
+    else{ anim="walk"; f=cyc(o.walk,8); }
+  }else{
+    if(o.fallP!=null){ anim="fall"; f=Math.min(5,Math.floor(o.fallP*6)); }
+    else if(o.notice){ anim="notice"; f=0; }
+    else{ anim="walk"; f=cyc(o.walk,8); }
+  }
+  const s=SHEETS[anim];
+  ctx.drawImage(IMG[`${o.kind}_${anim}`],f*s.fw,0,s.fw,256,x-s.ax*k,y-240*k,s.fw*k,256*k);
+  if(o.notice){
+    ctx.fillStyle="#f2efe6"; ctx.font=`900 ${Math.round(h*0.28)}px sans-serif`; ctx.textAlign="center";
+    textN("!",x+0.15*U,y-2.25*U);
+  }
+  // 首元＝高さ1.5m（画面では 1.5×0.819m 上）
+  return {neckX:x, neckY:y-1.229*U, shX:x+(o.flip===false?-0.2:0.2)*U, shY:y-1.229*U, h};
+}
+function drawPerson(o){
+  if(o.kind && spriteOk(o.kind)) return drawPersonSprite(o);
+  const h=L.ch*o.sc, x=wx(o.x), y=o.footY, p=o.pal;
+  const sw=Math.sin(o.walk)*0.09*h;
+  // 影
+  ctx.fillStyle="rgba(0,0,0,.35)";
+  ctx.beginPath(); ctx.ellipse(x+(o.fall?o.fall*0.35*h:0),y,0.24*h*(1+(o.fall||0)*1.2),0.06*h,0,0,Math.PI*2); ctx.fill();
+  ctx.save();
+  if(o.flip){ ctx.translate(x,0); ctx.scale(-1,1); ctx.translate(-x,0); }   // 左向き
+  if(o.fall){ ctx.translate(x,y); ctx.rotate(o.fall*1.35); ctx.translate(-x,-y); }
+  // 脚
+  ctx.lineCap="round"; ctx.lineWidth=0.09*h;
+  ctx.strokeStyle=p.legBack; ctx.beginPath(); ctx.moveTo(x-0.03*h,y-0.36*h); ctx.lineTo(x-sw,y-0.02*h); ctx.stroke();
+  ctx.strokeStyle=p.leg;     ctx.beginPath(); ctx.moveTo(x+0.03*h,y-0.36*h); ctx.lineTo(x+sw,y-0.02*h); ctx.stroke();
+  // 奥の腕
+  ctx.lineWidth=0.075*h; ctx.strokeStyle=p.armBack;
+  ctx.beginPath(); ctx.moveTo(x-0.02*h,y-0.64*h); ctx.lineTo(x+sw*0.9-0.02*h,y-0.38*h); ctx.stroke();
+  // 胴
+  ctx.fillStyle=p.body;
+  ctx.beginPath();
+  ctx.moveTo(x-0.15*h,y-0.68*h); ctx.quadraticCurveTo(x-0.18*h,y-0.45*h,x-0.13*h,y-0.32*h);
+  ctx.lineTo(x+0.13*h,y-0.32*h); ctx.quadraticCurveTo(x+0.19*h,y-0.5*h,x+0.14*h,y-0.68*h);
+  ctx.quadraticCurveTo(x,y-0.74*h,x-0.15*h,y-0.68*h); ctx.fill();
+  if(p.hood){ ctx.fillStyle=p.hood; ctx.beginPath(); ctx.ellipse(x-0.06*h,y-0.71*h,0.12*h,0.05*h,0,0,Math.PI*2); ctx.fill(); }
+  // 頭
+  const hx=x+0.02*h, hy=y-0.83*h, r=0.13*h;
+  ctx.fillStyle=p.skin; ctx.beginPath(); ctx.arc(hx,hy,r,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle=p.hair;                                      // 髪（頭の上と後ろ）
+  ctx.beginPath(); ctx.arc(hx,hy,r*1.02,Math.PI*0.72,Math.PI*1.95); ctx.quadraticCurveTo(hx+r*0.2,hy-r*0.35,hx-r*0.55,hy+r*0.15); ctx.fill();
+  // 顔（進む向き＝右、少しこちら向き）
+  const look=o.notice?-1:1;
+  ctx.fillStyle="#111511";
+  ctx.beginPath(); ctx.arc(hx+r*0.30*look,hy+r*0.10,r*0.09,0,Math.PI*2); ctx.arc(hx+r*0.68*look,hy+r*0.06,r*0.08,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle="#111511"; ctx.lineWidth=Math.max(1,r*0.07);
+  ctx.beginPath(); ctx.moveTo(hx+r*0.40*look,hy+r*0.50); ctx.lineTo(hx+r*0.62*look,hy+r*0.47); ctx.stroke();
+  // 手前の腕（手刀のときは別に描く）
+  if(!o.armTo){
+    ctx.lineWidth=0.08*h; ctx.strokeStyle=p.arm;
+    ctx.beginPath(); ctx.moveTo(x+0.05*h,y-0.64*h); ctx.lineTo(x-sw*0.9+0.05*h,y-0.37*h); ctx.stroke();
+  }
+  ctx.restore();
+  if(o.notice){
+    ctx.fillStyle="#f2efe6"; ctx.font=`900 ${Math.round(h*0.28)}px sans-serif`; ctx.textAlign="center";
+    textN("!",o.flip?2*x-hx:hx,hy-r*1.5);
+  }
+  return {neckX:hx-0.02*h, neckY:hy+r*0.95, shX:x+(o.flip?-0.05:0.05)*h, shY:y-0.64*h, h};
+}
+const PAL_A={body:"#1c211e",hood:"#121613",leg:"#161a17",legBack:"#0f1210",arm:"#232925",armBack:"#141815",skin:"#9da39b",hair:"#0e110f"};
+const PAL_V={body:"#8d9790",leg:"#4d5650",legBack:"#3d4540",arm:"#9ba59e",armBack:"#6f7872",skin:"#b4b9b1",hair:"#2c322e"};
+
+// 手刀：右上から首元へ斜めに振り下ろす
+function drawChop(a,v,now){
+  const c=G.chop; if(!c||!v) return;
+  const age=Math.max(0,now-c.t), p=Math.min(1,age/c.dur);
+  const fade=age<c.dur?1:Math.max(0,1-(age-c.dur)/450);
+  if(fade<=0) return;
+  const h=v.h;
+  // 右上から首元へ斜めに振り下ろし、首元で止まる
+  const ex=v.neckX+0.04*h, ey=v.neckY-0.03*h;          // 止まる位置＝首元
+  const sx=ex+0.62*h, sy=ey-0.62*h;                     // 振り始め＝右上
+  const e=1-Math.pow(1-p,3), hx=sx+(ex-sx)*e, hy=sy+(ey-sy)*e;
+  ctx.save(); ctx.globalAlpha=fade; ctx.lineCap="round";
+  const grad=ctx.createLinearGradient(sx,sy,ex,ey);
+  const col=c.fast?"255,214,130":"236,240,232";
+  grad.addColorStop(0,`rgba(${col},0)`); grad.addColorStop(1,`rgba(${col},.95)`);
+  ctx.strokeStyle=grad; ctx.lineWidth=c.fast?3:Math.min(12,3+c.kmh/30);
+  ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(hx,hy); ctx.stroke();
+  ctx.restore();
+  if(c.fast) return;                         // 凄まじく速い手刀：腕は映らない
+  if(spriteOk("attacker")) return;           // スプライトのときは奥の男の手刀アニメで見せる
+  const ghosts=1+Math.min(5,Math.floor(c.kmh/50));
+  for(let gi=ghosts-1;gi>=0;gi--){
+    const q=Math.max(0,p-gi*0.08), e2=1-Math.pow(1-q,3);
+    const gx=sx+(ex-sx)*e2, gy=sy+(ey-sy)*e2;
+    ctx.save(); ctx.globalAlpha=fade*(gi===0?1:0.32/gi);
+    ctx.lineCap="round"; ctx.strokeStyle=PAL_A.arm; ctx.lineWidth=0.075*h;
+    ctx.beginPath(); ctx.moveTo(a.shX,a.shY); ctx.lineTo(gx,gy); ctx.stroke();
+    ctx.translate(gx,gy); ctx.rotate(Math.atan2(gy-a.shY,gx-a.shX));
+    ctx.fillStyle=PAL_A.skin; ctx.beginPath(); ctx.ellipse(0.05*h,0,0.09*h,0.03*h,0,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+}
+// 重なりの表示：ねらう客の首元を追う枠。重なっている間は黄色で点滅
+function drawTracker(c,v,now){
+  if(!playing||G.phase!=="play"||!c) return;
+  const g=vX(c,now), h=v.h, on=Math.abs(g)<=TOL;
+  const near=Math.max(0,1-Math.max(0,Math.abs(g)-TOL)/1.5);
+  const cx=v.neckX, cy=v.neckY-0.12*h, bw=0.42*h, bh=0.42*h, k=bw*0.28;
+  ctx.save();
+  ctx.strokeStyle=on?((Math.floor(now/80)%2)?"#ffd23f":"#fff1b0"):`rgba(220,225,215,${0.25+near*0.45})`;
+  ctx.lineWidth=on?4:2;
+  ctx.beginPath();
+  for(const [sx,sy] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
+    const x=cx+sx*bw/2, y=cy+sy*bh/2;
+    ctx.moveTo(x,y-sy*k); ctx.lineTo(x,y); ctx.lineTo(x-sx*k,y);
+  }
+  ctx.stroke();
+  if(on){
+    ctx.fillStyle="rgba(255,210,63,.18)"; ctx.fillRect(cx-bw/2,cy-bh/2,bw,bh);
+    ctx.fillStyle="#ffd23f"; ctx.font=`900 ${Math.round(h*0.34)}px sans-serif`;
+    ctx.shadowColor="rgba(0,0,0,.9)"; ctx.shadowBlur=6;
+    ctx.textAlign="center"; ctx.textBaseline="bottom";
+    textN("！",cx,cy-bh/2-4);
+  }
+  ctx.restore();
+}
+
+function drawScene(now){
+  overlay=null;
+  camX=G?-G.cam:-now/1000*1.2;              // カメラは奥の男と一緒に左へ進む
+  drawBackground();
+  if(!G){ drawPerson({kind:"attacker",x:camX,footY:L.farY,sc:L.farSc,walk:now/1000*1.2*5.2,pal:PAL_A,flip:true}); return; }
+  // 奥の男：画面の中央でその場歩き（左向き）。警報が鳴ったら振り返って右へ逃げる
+  let ax=camX, aWalk=G.cam*5.2, aFlip=true;
+  if(G.phase==="alarm"){
+    const t=Math.max(0,now-G.alarmT-Math.max(250,G.chop?G.chop.dur+150:0))/1000;   // 手刀を見せてから逃げる
+    const run=t*t*3+t*4; ax=camX+run; aWalk=G.cam*5.2+run*7; aFlip=t<=0;
+  }
+  // 手刀の動き：成功のときは速すぎて見えない。ミスのときだけ、振り終わるまで見せる
+  const chopOn=!!(G.chop&&!G.chop.hit&&now-G.chop.t<G.chop.dur+(G.phase==="alarm"?150:300)&&aFlip);
+  const chopP=chopOn?Math.min(1,(now-G.chop.t)/G.chop.dur):null;
+  const a=drawPerson({kind:"attacker",x:ax,footY:L.farY,sc:L.farSc,walk:aWalk,pal:PAL_A,armTo:chopOn&&!G.chop.fast,chopP,flip:aFlip});
+  const c=target();
+  let tv=null, cv2=null;
+  for(const v of G.victims){
+    const rx=vX(v,now), fall=v.fallT?Math.min(1,(now-v.fallT)/550):0;
+    const alpha=v.fallT?Math.max(0,1-Math.max(0,now-v.fallT-1700)/800):1;
+    const walking=v.stopT==null;
+    ctx.save(); ctx.globalAlpha=alpha;
+    const d=drawPerson({kind:v.kind,x:camX+rx,footY:L.nearY,sc:L.nearSc,walk:walking?(G.cam-rx)*5.2:0,
+                        pal:v.pal,fall:fall*fall,fallP:v.fallT?fall:null,notice:v.notice,flip:true});
+    ctx.restore();
+    if(v===c) tv=d;
+    if(G.chop&&v===G.chop.victim) cv2=d;
+  }
+  overlay={a,v:cv2||tv,c,tv};                 // 手刀の光跡と枠は白黒にしないので、あとで描く
+}
+let overlay=null;
+function drawAlarm(now){
+  if(!G||G.phase!=="alarm") return;
+  const on=Math.floor((now-G.alarmT)/250)%2===0;
+  ctx.fillStyle=on?"rgba(255,40,30,.28)":"rgba(255,40,30,.06)"; ctx.fillRect(0,0,W,H);
+}
+
+/* ============================================================
+   描画：防犯カメラの効果と文字
+   ============================================================ */
+function drawCCTV(now){
+  // 走査線とノイズ
+  ctx.save();
+  ctx.fillStyle=linePat; ctx.fillRect(0,0,W,H);
+  ctx.translate(Math.random()*160,Math.random()*160);
+  ctx.fillStyle=noisePat; ctx.fillRect(-160,-160,W+160,H+160);
+  ctx.restore();
+  // 画面切り替え・超高速時の砂嵐
+  const st=now-staticT;
+  if(st<180){
+    ctx.save(); ctx.globalAlpha=1-st/180;
+    for(let i=0;i<2;i++){ ctx.translate(Math.random()*160,Math.random()*160); ctx.fillStyle=noisePat; ctx.fillRect(-160,-160,W+160,H+160); }
+    ctx.restore();
+    ctx.fillStyle=`rgba(200,210,200,${0.06*(1-st/180)})`; ctx.fillRect(0,0,W,H);
+  }
+  // 周辺減光
+  const vg=ctx.createRadialGradient(W/2,H/2,S*0.3,W/2,H/2,Math.hypot(W,H)*0.6);
+  vg.addColorStop(0,"rgba(0,0,0,0)"); vg.addColorStop(1,"rgba(0,0,0,.6)");
+  ctx.fillStyle=vg; ctx.fillRect(0,0,W,H);
+}
+function drawPopups(now){
+  popups=popups.filter(p=>now-p.t<p.dur);
+  const p=popups[popups.length-1]; if(!p) return;
+  const k=Math.max(0,(now-p.t)/p.dur), sc=1+Math.max(0,0.25-k)*1.2;
+  ctx.save(); ctx.globalAlpha=k>0.75?(1-k)/0.25:1;
+  ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.translate(W/2,L.popY);
+  ctx.shadowColor="rgba(0,0,0,.8)"; ctx.shadowBlur=8;
+  let fs=Math.round(S*0.11); ctx.font=`800 ${fs}px sans-serif`;
+  const tw=ctx.measureText(p.text).width; if(tw>W*0.9){ fs=Math.floor(fs*W*0.9/tw); ctx.font=`800 ${fs}px sans-serif`; }   // 長い文は画面幅に収める
+  const z=Math.min(sc,Math.max(1,W*0.94/ctx.measureText(p.text).width)); ctx.scale(z,z);   // 出た瞬間の拡大でもはみ出さない
+  ctx.fillStyle=p.color; ctx.fillText(p.text,0,0);
+  if(p.sub){ ctx.fillStyle="#f2efe6"; ctx.font=`700 ${Math.round(S*0.045)}px sans-serif`; ctx.fillText(p.sub,0,S*0.085); }
+  ctx.restore();
+}
+function drawGuide(){
+  if(!playing||!G||G.phase!=="play") return;
+  ctx.save(); ctx.textAlign="center"; ctx.fillStyle="rgba(242,239,230,.45)";
+  ctx.font=`700 ${Math.round(S*0.04)}px sans-serif`;
+  ctx.fillText("枠が黄色になったら、どこでもフリック",W/2,L.guideY);
+  ctx.restore();
+}
+const pad=n=>String(n).padStart(2,"0");
+function updateTexts(now){
+  const d=new Date();
+  $("stamp").textContent=`${d.getFullYear()}/${pad(d.getMonth()+1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}.${String(d.getMilliseconds()).padStart(3,"0")}`;
+  $("rec").style.opacity=(Math.floor(now/600)%2)?0.35:1;
+}
+let paused=false, pauseAt=0;
+function frame(realNow){
+  if(!W||!H){ requestAnimationFrame(frame); return; }   // 画面の大きさが0（非表示のタブなど）のときは描かない
+  const now=paused?pauseAt:realNow;          // 一時停止中は時間を止める
+  if(!paused) update(now);
+  $("btnPause").classList.toggle("on",playing&&!!G&&G.phase==="play"&&!paused);
+  ctx=fctx;
+  ctx.save();
+  if(shake>0){ ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake); shake*=0.88; if(shake<0.3) shake=0; }
+  drawScene(now);
+  ctx.restore();
+  // 防犯カメラ風：色を抜いて、少し緑がかった白黒にする
+  ctx.save();
+  ctx.globalCompositeOperation="saturation"; ctx.fillStyle="#808080"; ctx.fillRect(0,0,W,H);
+  ctx.globalCompositeOperation="multiply"; ctx.fillStyle="#dfe9e0"; ctx.fillRect(0,0,W,H);
+  ctx.restore();
+  if(overlay){ drawChop(overlay.a,overlay.v,now); drawTracker(overlay.c,overlay.tv,now); }
+  drawCCTV(now);
+  drawAlarm(now);
+  drawGuide();
+  drawPopups(now);
+  if(flash>0){ ctx.fillStyle=`rgba(255,250,235,${flash})`; ctx.fillRect(0,0,W,H); flash*=0.85; if(flash<0.02) flash=0; }
+  ctx=mctx;
+  if(view==="play") mctx.drawImage(feed,0,0,W,H);
+  else drawRoom(realNow);
+  updateTexts(now);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ============================================================
+   タイトル：監視カメラのモニター室 → モニターへズーム
+   ============================================================ */
+let view="title", zoomT=0;
+const ZOOM_MS=1300;
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const lerp=(a,b,t)=>a+(b-a)*t;
+// メインモニターの画面の位置（4:3）
+// モニター室の画像の置き方（画面を覆うように拡大。縦画面はメイン画面が上寄りになるようにずらす）
+function roomInfo(){
+  const portrait=H>W*1.15, im=IMG[portrait?"roomP":"roomL"];
+  if(!im||!im.ok) return null;
+  const r=portrait?ASSET.room.portrait:ASSET.room.landscape;
+  const s=Math.max(W/r.w,H/r.h), ox=(W-r.w*s)/2;
+  const oy=portrait?Math.min(0,H*0.32-(r.scr.y+r.scr.h/2)*s):(H-r.h*s)/2;
+  return {im,r,s,ox,oy};
+}
+function monitorRect(){
+  const ri=roomInfo();
+  if(ri){
+    const q=ri.r.scr, x=ri.ox+q.x*ri.s, y=ri.oy+q.y*ri.s, w=q.w*ri.s, h=q.h*ri.s;
+    return {x,y,w,h,cx:x+w/2,cy:y+h/2,ri};
+  }
+  const portrait=H>W*1.15;
+  let w,h,cx,cy;
+  if(portrait){ w=W*0.80; h=w*0.75; cx=W/2; cy=H*0.27; }
+  else{ h=Math.min(H*0.52,W*0.4); w=h*4/3; cx=Math.min(W*0.38,W-480-w/2) ; cx=Math.max(cx,w/2+W*0.06); cy=H*0.42; }
+  return {x:cx-w/2,y:cy-h/2,w,h,cx,cy};
+}
+function rrect(g,x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
+// 小さなモニター（ほかのカメラ）
+function subMonitor(g,x,y,w,h,label,kind,now){
+  const p=w*0.06;
+  g.fillStyle="#1b1f1d"; rrect(g,x-p,y-p,w+p*2,h+p*2.6,p); g.fill();
+  g.fillStyle="#0c0f0d"; g.fillRect(x,y,w,h);
+  g.save(); rrect(g,x,y,w,h,p*0.4); g.clip();
+  if(kind==="static"){
+    g.translate(Math.random()*160,Math.random()*160); g.globalAlpha=0.9;
+    for(let i=0;i<3;i++){ g.fillStyle=noisePat; g.fillRect(-160,-160,w+x+320,h+y+320); }
+  }else if(kind==="lobby"){
+    const gr=g.createLinearGradient(0,y,0,y+h); gr.addColorStop(0,"#2b332e"); gr.addColorStop(1,"#3c463f");
+    g.fillStyle=gr; g.fillRect(x,y,w,h);
+    g.fillStyle="#1c221e"; g.fillRect(x+w*0.1,y+h*0.25,w*0.25,h*0.45); g.fillRect(x+w*0.6,y+h*0.3,w*0.3,h*0.2);
+    g.fillStyle="#56625a"; g.fillRect(x,y+h*0.7,w,h*0.04);
+  }else if(kind==="elevator"){
+    g.fillStyle="#26302a"; g.fillRect(x,y,w,h);
+    g.fillStyle="#3c4740"; g.fillRect(x+w*0.3,y+h*0.15,w*0.18,h*0.7); g.fillRect(x+w*0.52,y+h*0.15,w*0.18,h*0.7);
+  }else{
+    g.fillStyle="#101412"; g.fillRect(x,y,w,h);
+    g.fillStyle="rgba(200,210,200,.5)"; g.font=`700 ${Math.round(h*0.12)}px monospace`; g.textAlign="center"; g.textBaseline="middle";
+    g.fillText("NO SIGNAL",x+w/2,y+h/2);
+  }
+  g.fillStyle="rgba(0,0,0,.25)"; for(let yy=y;yy<y+h;yy+=3) g.fillRect(x,yy,w,1);
+  g.restore();
+  g.fillStyle="rgba(220,230,220,.7)"; g.font=`700 ${Math.max(9,Math.round(h*0.09))}px monospace`; g.textAlign="left"; g.textBaseline="top";
+  g.fillText(label,x+p*0.3,y+p*0.3);
+}
+function drawRoom(now){
+  const g=mctx, M=monitorRect();
+  const z=view==="zoom"?ease(Math.min(1,(now-zoomT)/ZOOM_MS)):0;
+  const K=Math.max(W/M.w,H/M.h)*1.08, k=Math.pow(K,z);
+  const cx=lerp(M.cx,W/2,z), cy=lerp(M.cy,H/2,z);
+  const T=(x,y)=>[cx+(x-M.cx)*k, cy+(y-M.cy)*k];
+  g.save();
+  g.translate(cx,cy); g.scale(k,k); g.translate(-M.cx,-M.cy);
+  if(M.ri){
+    g.fillStyle="#07080a"; g.fillRect(-W,-H,W*3,H*3);
+    g.drawImage(M.ri.im,M.ri.ox,M.ri.oy,M.ri.r.w*M.ri.s,M.ri.r.h*M.ri.s);
+  }else{
+  // 部屋の壁
+  g.fillStyle="#0b0e0d"; g.fillRect(-W,-H,W*3,H*3);
+  g.fillStyle="#111513"; g.fillRect(-W,-H,W*3,M.y+M.h*1.55+H);
+  g.strokeStyle="rgba(255,255,255,.03)"; g.lineWidth=2;
+  for(let x=-W;x<W*2;x+=60){ g.beginPath(); g.moveTo(x,-H); g.lineTo(x,M.y+M.h*1.55); g.stroke(); }
+  // まわりのモニター
+  const sw=M.w*0.56, sh=sw*0.75, gap=M.w*0.1;
+  const subs=[
+    [M.x-sw-gap, M.y-sh*0.15, "CAM-01 LOBBY","lobby"],
+    [M.x-sw-gap, M.y+sh*0.95, "CAM-07","static"],
+    [M.x+M.w+gap, M.y-sh*0.15, "CAM-05 EV","elevator"],
+    [M.x+M.w+gap, M.y+sh*0.95, "CAM-09","nosignal"],
+    [M.cx-sw-gap*0.5, M.y-sh-gap*1.4, "CAM-11F","static"],
+    [M.cx+gap*0.5, M.y-sh-gap*1.4, "CAM-B1 PARKING","lobby"],
+  ];
+  for(const [x,y,l,kd] of subs) subMonitor(g,x,y,sw,sh,l,kd,now);
+  // メインモニターの枠
+  const p=M.w*0.05;
+  const bz=g.createLinearGradient(0,M.y-p,0,M.y+M.h+p*3);
+  bz.addColorStop(0,"#2a2f2c"); bz.addColorStop(1,"#1a1e1c");
+  g.fillStyle=bz; rrect(g,M.x-p,M.y-p,M.w+p*2,M.h+p*3.2,p*0.8); g.fill();
+  g.fillStyle="#3a403c"; g.fillRect(M.cx-M.w*0.12,M.y+M.h+p*1.15,M.w*0.24,p*0.9);
+  g.fillStyle="#c9cdc4"; g.font=`700 ${Math.round(p*0.62)}px monospace`; g.textAlign="center"; g.textBaseline="middle";
+  g.fillText("CAM-12F",M.cx,M.y+M.h+p*1.6);
+  g.fillStyle=(Math.floor(now/700)%2)?"#e23b2e":"#5a1d18"; g.beginPath(); g.arc(M.x+M.w-p*0.2,M.y+M.h+p*1.6,p*0.22,0,Math.PI*2); g.fill();
+  g.fillStyle="#3fae5a"; g.beginPath(); g.arc(M.x+M.w-p*0.9,M.y+M.h+p*1.6,p*0.18,0,Math.PI*2); g.fill();
+  // 机
+  const dy=M.y+M.h*1.55;
+  const dg=g.createLinearGradient(0,dy,0,dy+H*0.5);
+  dg.addColorStop(0,"#1d211f"); dg.addColorStop(1,"#0c0e0d");
+  g.fillStyle=dg; g.fillRect(-W,dy,W*3,H*2);
+  g.fillStyle="#2c322f"; g.fillRect(-W,dy,W*3,4);
+  // キーボード・マグカップ・書類
+  g.fillStyle="#161a18"; rrect(g,M.cx-M.w*0.3,dy+M.h*0.12,M.w*0.6,M.h*0.16,6); g.fill();
+  g.fillStyle="#222724"; for(let i=0;i<3;i++) for(let j=0;j<12;j++) g.fillRect(M.cx-M.w*0.28+j*M.w*0.047,dy+M.h*0.14+i*M.h*0.045,M.w*0.04,M.h*0.035);
+  g.fillStyle="#2a2f2c"; rrect(g,M.cx+M.w*0.38,dy+M.h*0.05,M.w*0.09,M.h*0.16,4); g.fill();
+  g.strokeStyle="#2a2f2c"; g.lineWidth=M.w*0.012; g.beginPath(); g.arc(M.cx+M.w*0.49,dy+M.h*0.12,M.w*0.025,-1.2,1.2); g.stroke();
+  g.fillStyle="#3a3f3b"; g.save(); g.translate(M.cx-M.w*0.5,dy+M.h*0.15); g.rotate(-0.12); g.fillRect(-M.w*0.08,0,M.w*0.14,M.h*0.17); g.restore();
+  // モニターの光が部屋を照らす
+  const lg=g.createRadialGradient(M.cx,M.cy,M.w*0.2,M.cx,M.cy,M.w*1.6);
+  lg.addColorStop(0,"rgba(170,200,180,.10)"); lg.addColorStop(1,"rgba(170,200,180,0)");
+  g.fillStyle=lg; g.fillRect(M.cx-M.w*2,M.cy-M.w*2,M.w*4,M.w*4);
+  }
+  g.restore();
+
+  // メインモニターの画面に防犯カメラの映像を映す
+  const [sx0,sy0]=T(M.x,M.y), sw0=M.w*k, sh0=M.h*k;
+  // 映像（画面と同じ縦横比）を画面いっぱいに合わせる位置 → ズームの最後で全画面に一致させる
+  const cover=Math.max(M.w/W,M.h/H);
+  const fw0=W*cover*k, fh0=H*cover*k;
+  const focusY=(L.farY-L.ch*0.6)/H*0.5+L.nearY/H*0.5;   // キャラがいるあたりをモニターの中央に映す
+  const fx0=cx-fw0/2, fy0=cy-fh0*focusY;
+  const fx=lerp(fx0,0,z), fy=lerp(fy0,0,z), fw=lerp(fw0,W,z), fh=lerp(fh0,H,z);
+  g.save();
+  rrect(g,sx0,sy0,sw0,sh0,M.w*0.03*k); g.clip();
+  g.fillStyle="#000"; g.fillRect(sx0,sy0,sw0,sh0);
+  g.drawImage(feed,fx,fy,fw,fh);
+  // ブラウン管の反射と走査線（ズームするほど薄く）
+  const a=1-z;
+  if(a>0.01){
+    const gl=g.createLinearGradient(sx0,sy0,sx0+sw0,sy0+sh0);
+    gl.addColorStop(0,`rgba(255,255,255,${0.10*a})`); gl.addColorStop(0.45,"rgba(255,255,255,0)");
+    g.fillStyle=gl; g.fillRect(sx0,sy0,sw0,sh0);
+    g.fillStyle=`rgba(0,0,0,${0.22*a})`; for(let yy=sy0;yy<sy0+sh0;yy+=3) g.fillRect(sx0,yy,sw0,1);
+    g.fillStyle="rgba(235,240,232,"+(0.85*a)+")"; g.font=`700 ${Math.max(9,Math.round(M.h*0.06*k))}px monospace`; g.textAlign="left"; g.textBaseline="top";
+    g.fillText("● REC  CAM-12F",sx0+M.w*0.04*k,sy0+M.h*0.04*k);
+  }
+  g.restore();
+}
+function zoomStart(){
+  if(view!=="title") return;
+  unlockAudio(); hideAll();
+  view="zoom"; zoomT=performance.now();
+  sNoise(ZOOM_MS/1000,600,0.12,0.6);
+  setTimeout(()=>{ startGame(); },ZOOM_MS);
+}
+function backToTitle(){
+  view="title"; document.body.classList.add("intitle");
+  playing=false; G=null; popups=[]; show("ovTitle",true);
+}
+
+/* ============================================================
+   一時停止
+   ============================================================ */
+function pauseGame(){
+  if(paused||!playing||!G||G.phase!=="play") return;
+  paused=true; pauseAt=performance.now(); stroke=null;
+  $("pauseInfo").textContent=`PAUSED ／ ${streak} 人 ・ 最高 ${best} km/h`;
+  show("ovPause",true);
+}
+function resumeGame(){
+  if(!paused) return;
+  const d=performance.now()-pauseAt;          // 止めていた時間だけ、すべての時刻を後ろにずらす
+  for(const v of G.victims){ v.arr+=d; if(v.stopT!=null) v.stopT+=d; if(v.fallT) v.fallT+=d; if(v.fallAt) v.fallAt+=d; }
+  G.nextArr+=d; G.lastT+=d; if(G.chop) G.chop.t+=d;
+  for(const p of popups) p.t+=d;
+  staticT+=d;
+  paused=false; show("ovPause",false); unlockAudio();
+}
+$("btnPause").onclick=e=>{ e.stopPropagation(); pauseGame(); };
+$("btnResume").onclick=resumeGame;
+$("btnQuit").onclick=()=>{ paused=false; show("ovPause",false); backToTitle(); };
+// アプリを切り替えたときなどは自動で一時停止
+document.addEventListener("visibilitychange",()=>{ if(document.hidden) pauseGame(); });
+
+/* ============================================================
+   画面遷移
+   ============================================================ */
+function hideAll(){ ["ovTitle","ovResult","ovPause"].forEach(id=>show(id,false)); }
+function showResult(){
+  const r=lastResult;
+  $("resBig").textContent=r.streak;
+  $("resReason").textContent=r.reason?`DETECTED ／ ${r.reason}`:"";
+  $("resBest").innerHTML=r.best?`${r.best}<small> km/h</small>`:"—";
+  $("resAvg").innerHTML=r.avg?`${r.avg}<small> km/h</small>`:"—";
+  $("submitMsg").textContent="";
+  $("submitBox").style.display=r.streak>0?"":"none";
+  $("btnSubmit").disabled=false;
+  updateShare();
+  show("ovResult",true);
+  loadRank();
+}
+const getName=()=>{ let t=""; for(const c of $("nameInput").value.replace(/[\u0000-\u001F\u007F]/g,"").replace(/\s+/g," ").trim()){ if((t+c).length>10) break; t+=c; } return t.trim()||"名無し"; };
+try{ $("nameInput").value=localStorage.getItem("tegatana_name")||""; }catch(_){}
+$("btnStart").onclick=zoomStart;
+$("btnRetry").onclick=()=>{ unlockAudio(); startGame(); };
+$("btnToTitle").onclick=()=>{ hideAll(); backToTitle(); };
+function updateShare(){
+  const r=lastResult;
+  let text=r.streak>0?`首トン ${r.streak}人成功！最高 ${r.best}km/h${isFast(r.best)?"（凄まじく速い手刀）":""}`:"首トン失敗…";
+  text+="\n#凄まじく速い手刀";
+  $("btnShare").href=`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}${SHARE_URL?"&url="+encodeURIComponent(SHARE_URL):""}`;
+}
+
+/* ============================================================
+   ランキング（Firebase / 未設定ならこの端末に保存）
+   ============================================================ */
+const COL="tegatana", RANK_LIMIT=20;
+const online=()=>!!(firebaseConfig.apiKey&&firebaseConfig.projectId);
+const docsPath=`projects/${firebaseConfig.projectId}/databases/(default)/documents`;
+// Firestore の REST API を呼ぶ（10秒で打ち切る）
+async function fbCall(method,body){
+  const ac=new AbortController(), tm=setTimeout(()=>ac.abort(),10000);
+  try{
+    const res=await fetch(`https://firestore.googleapis.com/v1/${docsPath}:${method}?key=${encodeURIComponent(firebaseConfig.apiKey)}`,
+      {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:ac.signal});
+    if(!res.ok) throw new Error(`${method} ${res.status}`);
+    return await res.json();
+  }finally{ clearTimeout(tm); }
+}
+// 登録（新規作成のみ。日時はサーバーの時刻）。id を結果ごとに固定し、再送しても二重に登録されないようにする
+async function fbSubmit(id,d){
+  const n=v=>({integerValue:String(v)});
+  await fbCall("commit",{writes:[{
+    update:{name:`${docsPath}/${COL}/${id}`,fields:{name:{stringValue:d.name},streak:n(d.streak),best:n(d.best),score:n(d.score)}},
+    updateTransforms:[{fieldPath:"createdAt",setToServerValue:"REQUEST_TIME"}],
+    currentDocument:{exists:false}}]});
+}
+async function fbTop(field){
+  const rows=await fbCall("runQuery",{structuredQuery:{from:[{collectionId:COL}],
+    orderBy:[{field:{fieldPath:field},direction:"DESCENDING"}],limit:RANK_LIMIT}});
+  const num=v=>Number((v&&v.integerValue)||0);
+  return rows.filter(r=>r.document).map(r=>{ const f=r.document.fields||{};
+    return {id:r.document.name.split("/").pop(),name:(f.name&&f.name.stringValue)||"",streak:num(f.streak),best:num(f.best),score:num(f.score),
+            at:(f.createdAt&&f.createdAt.timestampValue)||""}; });
+}
+function makeId(){
+  const c="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", b=new Uint8Array(20);
+  crypto.getRandomValues(b); return Array.from(b,x=>c[x%c.length]).join("");
+}
+function localLoad(){ try{ return JSON.parse(localStorage.getItem("tegatana_rank_kubi")||"[]"); }catch(_){ return []; } }
+function localSave(arr){ try{ localStorage.setItem("tegatana_rank_kubi",JSON.stringify(arr)); }catch(_){} }
+
+$("btnSubmit").onclick=async()=>{
+  const r=lastResult; if(!r||r.sending||r.sent) return;
+  r.sending=true; $("btnSubmit").disabled=true; $("submitMsg").textContent="送信中…";
+  try{ localStorage.setItem("tegatana_name",$("nameInput").value.trim()); }catch(_){}
+  r.id=r.id||makeId();
+  const doc={name:getName(),streak:r.streak,best:r.best,score:r.streak*1000+r.best};
+  try{
+    if(online()){
+      try{ await fbSubmit(r.id,doc); }
+      catch(e){ if(!/ 409$/.test(e.message)) throw e; }      // 409＝前の送信がすでに届いていた
+    }else{
+      const arr=localLoad(); arr.push({...doc,id:r.id,createdAt:Date.now()});
+      arr.sort((a,b)=>b.score-a.score); localSave(arr.slice(0,200));   // 速度順でも上位が残るよう多めに保存
+    }
+    r.sent=true;
+    if(lastResult!==r) return;                               // 送信中に次のプレイが終わっていたら画面は触らない
+    $("submitMsg").textContent=online()?"登録しました":"この端末に登録しました（オンライン未設定）";
+    $("submitBox").style.display="none";
+    loadRank();
+  }catch(e){
+    console.warn(e);
+    if(lastResult===r){ $("submitMsg").textContent="登録できませんでした。通信環境を確認して、もう一度お試しください"; $("btnSubmit").disabled=false; }
+  }finally{ r.sending=false; }
+};// ランキングの種類："count"＝人数順（同じ人数なら最高速度順）／"speed"＝最高速度順
+let rankMode="count", rankReq=0;
+function setRankMode(m){
+  rankMode=m;
+  for(const [id,mode] of [["tabCount","count"],["tabSpeed","speed"]]){
+    $(id).classList.toggle("on",mode===m); $(id).setAttribute("aria-selected",String(mode===m));
+  }
+  loadRank();
+}
+$("tabCount").onclick=()=>setRankMode("count");
+$("tabSpeed").onclick=()=>setRankMode("speed");
+async function loadRank(){
+  const req=++rankReq, mode=rankMode;           // 切り替えが続いたときは最後の結果だけ表示
+  $("rankTable").innerHTML=""; $("rankMsg").textContent="読み込み中…";
+  let rows=[], msg="", failed=false;
+  try{
+    if(online()){
+      rows=await fbTop(mode==="speed"?"best":"score");
+      const k=mode==="speed"?"best":"score";
+      rows.sort((a,b)=>b[k]-a[k]||b.score-a.score||a.at.localeCompare(b.at));   // 同じ記録なら先に登録した人が上
+      msg="全国ランキング（上位20）";
+    }else{
+      rows=localLoad().slice();
+      if(mode==="speed") rows.sort((a,b)=>b.best-a.best||b.streak-a.streak);
+      else rows.sort((a,b)=>b.score-a.score);
+      rows=rows.slice(0,20);
+      msg="この端末のランキング（オンライン未設定）";
+    }
+  }catch(e){ console.warn(e); msg="ランキングを読み込めませんでした"; failed=true; }
+  if(req!==rankReq) return;
+  $("rankMsg").textContent=msg;
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const kc=mode==="count"?" key":"", ks=mode==="speed"?" key":"";
+  $("rankTable").innerHTML = rows.length ? rows.map((r,i)=>
+    `<tr${lastResult&&lastResult.sent&&r.id===lastResult.id?` class="me"`:""}><td>${i+1}</td><td>${esc(r.name)}</td><td class="r${kc}">${esc(r.streak)} 人</td><td class="r${ks}">${esc(r.best)} km/h</td></tr>`
+  ).join("") : failed ? "" : `<tr><td style="text-align:center;color:#9aa39d">まだ記録がありません</td></tr>`;
+}
+</script>
+</body>
+</html>
